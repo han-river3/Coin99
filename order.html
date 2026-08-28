@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>MOGI - 주문내역</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+<div class="container nav">
+
+<a class="logo" href="home.html">
+MOGI
+</a>
+
+<a href="buy.html">
+구매하기
+</a>
+
+</div>
+
+</header>
+
+
+<main>
+
+<div class="container">
+
+<h1>
+주문내역
+</h1>
+
+<div id="orders">
+불러오는 중...
+</div>
+
+</div>
+
+</main>
+
+
+<script src="footer.js"></script>
+
+
+<script>
+
+async function loadOrders() {
+
+    const response =
+        await fetch(
+            "/api/orders"
+        );
+
+
+    if (response.status === 401) {
+
+        location.href =
+            "login.html";
+
+        return;
+    }
+
+
+    const data =
+        await response.json();
+
+
+    const container =
+        document.getElementById(
+            "orders"
+        );
+
+
+    if (
+        !data.orders ||
+        data.orders.length === 0
+    ) {
+
+        container.innerHTML = `
+            <div class="card">
+                아직 주문내역이 없습니다.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    container.innerHTML =
+        data.orders
+        .map(order => `
+
+            <div
+                class="card"
+                style="margin-bottom:15px;"
+            >
+
+                <strong>
+                    주문번호
+                </strong>
+
+                <p>
+                    ${order.orderId}
+                </p>
+
+                <strong>
+                    상품
+                </strong>
+
+                <p>
+                    ${order.coin}
+                </p>
+
+                <strong>
+                    금액
+                </strong>
+
+                <p>
+                    ${order.amount}
+                </p>
+
+                <strong>
+                    상태
+                </strong>
+
+                <p>
+                    ${order.status}
+                </p>
+
+            </div>
+
+        `)
+        .join("");
+}
+
+
+loadOrders();
+
+</script>
+
+</body>
+
+</html>
