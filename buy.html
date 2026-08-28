@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>MOGI - Litecoin 구매</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+<div class="container nav">
+
+<a
+    class="logo"
+    href="home.html"
+>
+MOGI
+</a>
+
+<nav class="nav-links">
+
+<a href="home.html">
+HOME
+</a>
+
+<a href="order.html">
+주문내역
+</a>
+
+</nav>
+
+</div>
+
+</header>
+
+
+<main>
+
+<div class="container">
+
+<div
+    class="card"
+    style="max-width:650px;margin:auto;"
+>
+
+<h1>
+Litecoin (LTC)
+</h1>
+
+<p class="small">
+판매 상품: Litecoin (LTC)
+</p>
+
+
+<div class="form-group">
+
+<label>
+구매 금액
+</label>
+
+<input
+    id="amount"
+    type="number"
+    min="1"
+    placeholder="구매할 금액"
+/>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+받을 지갑 주소
+</label>
+
+<input
+    id="wallet"
+    type="text"
+    placeholder="Litecoin 지갑 주소"
+/>
+
+</div>
+
+
+<div class="card">
+
+<strong>
+※ 지갑 주소를 반드시 확인해주세요.
+</strong>
+
+<p class="small">
+
+입력한 지갑 주소의 오류로 발생하는 문제에
+대한 처리 기준은 이용약관 및 환불정책을
+확인해주세요.
+
+</p>
+
+</div>
+
+
+<br>
+
+
+<button
+    class="button"
+    style="width:100%;"
+    onclick="createOrder()"
+>
+구매 신청
+</button>
+
+</div>
+
+</div>
+
+</main>
+
+
+<script src="footer.js"></script>
+
+
+<script>
+
+async function checkLogin() {
+
+    const response =
+        await fetch(
+            "/api/me"
+        );
+
+    const data =
+        await response.json();
+
+
+    if (!data.loggedIn) {
+
+        location.href =
+            "login.html";
+
+    }
+
+}
+
+
+async function createOrder() {
+
+    const amount =
+        Number(
+            document
+            .getElementById(
+                "amount"
+            )
+            .value
+        );
+
+
+    const wallet =
+        document
+        .getElementById(
+            "wallet"
+        )
+        .value
+        .trim();
+
+
+    if (!amount || amount <= 0) {
+
+        alert(
+            "구매 금액을 입력해주세요."
+        );
+
+        return;
+    }
+
+
+    if (!wallet) {
+
+        alert(
+            "지갑 주소를 입력해주세요."
+        );
+
+        return;
+    }
+
+
+    const response =
+        await fetch(
+            "/api/orders",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify({
+                        amount,
+                        wallet
+                    })
+            }
+        );
+
+
+    const data =
+        await response.json();
+
+
+    if (!data.success) {
+
+        alert(
+            data.message
+        );
+
+        return;
+    }
+
+
+    alert(
+        `주문번호 ${data.orderId}가 생성되었습니다.\n\n현재 결제 서비스 연동 전 단계입니다.`
+    );
+
+
+    location.href =
+        "order.html";
+}
+
+
+checkLogin();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>MOGI</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+<div class="container nav">
+
+<a class="logo" href="home.html">
+MOGI
+</a>
+
+<nav class="nav-links">
+
+<a href="home.html">
+HOME
+</a>
+
+<a href="notice.html">
+공지사항
+</a>
+
+<a href="faq.html">
+FAQ
+</a>
+
+<span id="authArea"></span>
+
+</nav>
+
+</div>
+
+</header>
+
+
+<main>
+
+<div class="container">
+
+
+<section class="hero">
+
+<h1>
+Litecoin
+</h1>
+
+<p>
+MOGI는 Litecoin(LTC) 관련 서비스를 제공하는
+회원 전용 플랫폼입니다.
+</p>
+
+<p>
+회원가입 및 본인확인 절차 완료 후
+서비스를 이용할 수 있습니다.
+</p>
+
+<br>
+
+<a
+    id="buyButton"
+    class="button"
+    href="login.html"
+>
+구매하기
+</a>
+
+</section>
+
+
+<section class="section">
+
+<h2>
+이용절차
+</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>01</h3>
+<p>회원가입</p>
+</div>
+
+<div class="card">
+<h3>02</h3>
+<p>KYC 본인확인</p>
+</div>
+
+<div class="card">
+<h3>03</h3>
+<p>로그인</p>
+</div>
+
+<div class="card">
+<h3>04</h3>
+<p>구매 신청</p>
+</div>
+
+<div class="card">
+<h3>05</h3>
+<p>결제</p>
+</div>
+
+<div class="card">
+<h3>06</h3>
+<p>거래 확인</p>
+</div>
+
+</div>
+
+</section>
+
+</div>
+
+</main>
+
+
+<script src="footer.js"></script>
+
+
+<script>
+
+async function loadUser() {
+
+    try {
+
+        const response =
+            await fetch("/api/me");
+
+        const data =
+            await response.json();
+
+        const authArea =
+            document.getElementById(
+                "authArea"
+            );
+
+        const buyButton =
+            document.getElementById(
+                "buyButton"
+            );
+
+
+        if (data.loggedIn) {
+
+            authArea.innerHTML = `
+                <a href="order.html">
+                    주문내역
+                </a>
+
+                <a href="#" onclick="logout()">
+                    로그아웃
+                </a>
+            `;
+
+            buyButton.href =
+                "buy.html";
+
+        } else {
+
+            authArea.innerHTML = `
+                <a href="login.html">
+                    로그인
+                </a>
+
+                <a href="signup.html">
+                    회원가입
+                </a>
+            `;
+
+            buyButton.href =
+                "login.html";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+}
+
+
+async function logout() {
+
+    await fetch(
+        "/api/logout",
+        {
+            method: "POST"
+        }
+    );
+
+    location.reload();
+
+}
+
+
+loadUser();
+
+</script>
+
+</body>
+</html>

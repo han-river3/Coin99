@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>MOGI - 회원가입</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<main>
+
+<div class="container">
+
+<div
+    class="card"
+    style="max-width:500px;margin:50px auto;"
+>
+
+<h1>
+회원가입
+</h1>
+
+<p class="small">
+서비스 이용을 위해 본인확인 절차가 필요합니다.
+</p>
+
+
+<div class="form-group">
+
+<label>
+아이디
+</label>
+
+<input
+    id="username"
+    type="text"
+    placeholder="4~20자"
+>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+비밀번호
+</label>
+
+<input
+    id="password"
+    type="password"
+    placeholder="8자 이상"
+>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+비밀번호 확인
+</label>
+
+<input
+    id="passwordConfirm"
+    type="password"
+>
+
+</div>
+
+
+<div class="card">
+
+<h3>
+KYC 본인확인
+</h3>
+
+<p
+    id="kycStatus"
+    class="small"
+>
+본인확인이 필요합니다.
+</p>
+
+<button
+    id="kycButton"
+    class="button"
+    onclick="startKYC()"
+>
+본인확인 시작
+</button>
+
+</div>
+
+
+<br>
+
+
+<button
+    id="signupButton"
+    class="button"
+    style="width:100%;"
+    onclick="signup()"
+    disabled
+>
+회원가입
+</button>
+
+
+<p class="small">
+
+이미 계정이 있으신가요?
+
+<a href="login.html">
+로그인
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+</main>
+
+
+<script>
+
+let kycVerified = false;
+
+
+async function startKYC() {
+
+    const button =
+        document.getElementById(
+            "kycButton"
+        );
+
+    button.disabled = true;
+
+    button.innerText =
+        "인증 준비 중...";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/kyc/start",
+                {
+                    method: "POST"
+                }
+            );
+
+        const data =
+            await response.json();
+
+
+        if (
+            data.kycReady &&
+            data.verificationUrl
+        ) {
+
+            location.href =
+                data.verificationUrl;
+
+            return;
+        }
+
+
+        alert(
+            data.message
+        );
+
+
+    } catch (error) {
+
+        alert(
+            "KYC 서버와 연결할 수 없습니다."
+        );
+
+    }
+
+
+    button.disabled = false;
+
+    button.innerText =
+        "본인확인 시작";
+}
+
+
+async function checkKYC() {
+
+    const response =
+        await fetch(
+            "/api/kyc/status"
+        );
+
+    const data =
+        await response.json();
+
+
+    if (data.verified) {
+
+        kycVerified = true;
+
+        document
+            .getElementById(
+                "kycStatus"
+            )
+            .innerText =
+            "본인확인 완료";
+
+        document
+            .getElementById(
+                "kycButton"
+            )
+            .disabled = true;
+
+        document
+            .getElementById(
+                "kycButton"
+            )
+            .innerText =
+            "인증 완료";
+
+        updateButton();
+    }
+}
+
+
+function updateButton() {
+
+    const username =
+        document
+        .getElementById(
+            "username"
+        )
+        .value
+        .trim();
+
+    const password =
+        document
+        .getElementById(
+            "password"
+        )
+        .value;
+
+    const confirm =
+        document
+        .getElementById(
+            "passwordConfirm"
+        )
+        .value;
+
+
+    const validUsername =
+        /^[A-Za-z0-9_-]{4,20}$/
+        .test(username);
+
+
+    const validPassword =
+        password.length >= 8;
+
+
+    document
+        .getElementById(
+            "signupButton"
+        )
+        .disabled =
+        !(
+            validUsername &&
+            validPassword &&
+            password === confirm &&
+            kycVerified
+        );
+}
+
+
+document
+    .getElementById("username")
+    .addEventListener(
+        "input",
+        updateButton
+    );
+
+
+document
+    .getElementById("password")
+    .addEventListener(
+        "input",
+        updateButton
+    );
+
+
+document
+    .getElementById("passwordConfirm")
+    .addEventListener(
+        "input",
+        updateButton
+    );
+
+
+async function signup() {
+
+    const username =
+        document
+        .getElementById(
+            "username"
+        )
+        .value
+        .trim();
+
+    const password =
+        document
+        .getElementById(
+            "password"
+        )
+        .value;
+
+
+    const response =
+        await fetch(
+            "/api/signup",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify({
+                        username,
+                        password
+                    })
+            }
+        );
+
+
+    const data =
+        await response.json();
+
+
+    if (!data.success) {
+
+        alert(data.message);
+
+        return;
+    }
+
+
+    alert(
+        "회원가입이 완료되었습니다."
+    );
+
+
+    location.href =
+        "login.html";
+}
+
+</script>
+
+</body>
+
+</html>
